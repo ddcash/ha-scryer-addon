@@ -7,12 +7,11 @@ sidebar through Ingress.
 
 ## Install
 
-**Local add-on:** copy the `scryer` folder to the `addons` share on your Home
-Assistant machine, then open **Settings → Add-ons → Add-on store → ⋮ → Check
-for updates** and install **Scryer** from **Local add-ons**.
+[![Add repository to my Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fddcash%2Fha-scryer-addon)
 
-**Repository (after this is pushed to GitHub):** add the repository URL under
-**Add-on store → ⋮ → Repositories**.
+Click the badge, or go to **Settings → Add-ons → Add-on store → ⋮ →
+Repositories** and add `https://github.com/ddcash/ha-scryer-addon`. Then install
+**Scryer**. The image is built on your machine.
 
 See [scryer/DOCS.md](scryer/DOCS.md) for setup and options.
 
