@@ -13,6 +13,10 @@ cleanup() {
     if [ "$status" -ne 0 ]; then
         echo "---- add-on log"
         docker logs smoke-addon 2>&1 | tail -n 60 || true
+        echo "---- stand-ins"
+        docker ps -a --format '{{.Names}} {{.Status}} {{.Ports}}' || true
+        docker logs smoke-ha 2>&1 | tail -n 20 || true
+        curl -sv --max-time 10 -o /dev/null "$ingress/health" || true
     fi
     docker rm -f smoke-addon smoke-ha smoke-supervisor >/dev/null 2>&1 || true
     docker volume rm smoke-config >/dev/null 2>&1 || true
