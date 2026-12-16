@@ -32,7 +32,7 @@ jobs:
       version: ${{ steps.pick.outputs.version }}
       changed: ${{ steps.pick.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: pick
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,7 +60,7 @@ jobs:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - if: needs.detect.outputs.changed == 'true'
         env:
           VERSION: ${{ needs.detect.outputs.version }}
@@ -74,7 +74,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - env:
           VERSION: ${{ needs.detect.outputs.version }}
         run: |
