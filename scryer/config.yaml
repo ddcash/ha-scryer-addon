@@ -1,0 +1,56 @@
+name: Scryer
+version: "0.23.3.1"
+slug: scryer
+description: Self-hosted media manager for movies, TV and anime
+url: https://www.scryer.media/scryer
+arch:
+  - amd64
+  - aarch64
+startup: services
+ports:
+  8080/tcp: 8080
+ports_description:
+  8080/tcp: Direct access to the web UI and API (optional)
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:movie-open-play
+panel_title: Scryer
+# Needed to ask the Supervisor for this add-on's ingress path.
+hassio_api: true
+watchdog: http://[HOST]:[PORT:8080]/health
+map:
+  - type: addon_config
+    read_only: false
+  - type: media
+    read_only: false
+  - type: share
+    read_only: false
+# Stop the add-on during backups so the SQLite database is consistent.
+backup: cold
+backup_exclude:
+  - "**/cache/**"
+options:
+  movies_path: /media/movies
+  series_path: /media/tv
+  anime_path: /media/anime
+  puid: 0
+  pgid: 0
+  umask: "022"
+  log_level: info
+  admin_password: ""
+  public_url: ""
+  env_vars: []
+schema:
+  movies_path: str
+  series_path: str
+  anime_path: str
+  puid: int(0,)
+  pgid: int(0,)
+  umask: match(^0?[0-7]{3}$)
+  log_level: list(trace|debug|info|warn|error)
+  admin_password: password?
+  public_url: str?
+  env_vars:
+    - name: match(^(SCRYER_[A-Z0-9_]+|RUST_LOG)$)
+      value: str
