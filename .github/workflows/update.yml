@@ -1,0 +1,107 @@
+name: Test and update Scryer
+
+on:
+  schedule:
+    # Every six hours.
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Scryer version to try (empty means the latest release)
+        required: false
+      dry_run:
+        description: Test only, do not commit
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["scryer/**", "scripts/**", "tests/**", ".github/workflows/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scryer-update-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+      changed: ${{ steps.pick.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          version=""
+          case "$EVENT" in
+            schedule) version="$(bash scripts/latest-version.sh)" ;;
+            workflow_dispatch) version="${REQUESTED:-$(bash scripts/latest-version.sh)}" ;;
+          esac
+          if [ -n "$version" ]; then bash scripts/bump.sh "$version"; fi
+          if git diff --quiet; then changed=false; else changed=true; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: detect
+    # A scheduled run with nothing new has nothing to test.
+    if: github.event_name != 'schedule' || needs.detect.outputs.changed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: needs.detect.outputs.changed == 'true'
+        env:
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: bash scripts/bump.sh "$VERSION"
+      - run: bash tests/smoke.sh
+
+  publish:
+    needs: [detect, test]
+    if: needs.detect.outputs.changed == 'true' && inputs.dry_run != true && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          set -euo pipefail
+          bash scripts/bump.sh "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update Scryer to $VERSION"
+          git push
+
+  report:
+    needs: [detect, test, publish]
+    if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.detect.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Automatic update to Scryer ${VERSION:-(unknown version)} failed"
+          open="$(gh issue list --state open --limit 100 --json title --jq '.[].title')"
+          if ! grep -Fxq "$title" <<< "$open"; then
+            gh issue create --title "$title" \
+              --body "The add-on was left on its previous version. Log: $RUN_URL"
+          fi

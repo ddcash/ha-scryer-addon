@@ -58,5 +58,15 @@ add-on while copying.
 
 ## Updating
 
-Change the image tag in `Dockerfile` and `version` in `config.yaml` together. The
-fourth number in `version` counts changes to the add-on itself.
+A GitHub Actions job checks for a new Scryer release every six hours. It builds
+the add-on with that release, tests it on amd64 and aarch64, and publishes the
+new add-on version only if the tests pass. If they fail, the add-on stays on the
+previous version and an issue is opened in the repository.
+
+To install updates without clicking, turn on **Auto update** on the add-on's
+page. Home Assistant can take a few hours to notice a new version.
+
+Scryer may change its database during an update, so keep Home Assistant backups.
+
+For a change to the add-on itself, raise the fourth number of `version` in
+`config.yaml` and add a `CHANGELOG.md` entry.
