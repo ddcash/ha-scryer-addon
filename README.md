@@ -15,4 +15,6 @@ Repositories** and add `https://github.com/ddcash/ha-scryer-addon`. Then install
 
 See [scryer/DOCS.md](scryer/DOCS.md) for setup and options.
 
-Scryer is GPL-3.0 and is developed by its own authors.
+Scryer is GPL-3.0 and is developed by its own authors. The add-on
+icon and logo are Scryer's own artwork, taken from
+[its repository](https://github.com/scryer-media/scryer).
