@@ -106,6 +106,14 @@ websocket() {
 wait_for_log "First-run setup complete"
 pass "first-run setup completed"
 
+# Both published ports have to be listening before they are checked.
+for url in "$ingress/health" "$direct/health"; do
+    for _ in $(seq 1 60); do
+        [ "$(status_of "$url")" = 200 ] && break
+        sleep 1
+    done
+done
+
 expect 200 "$ingress/" "web UI loads through ingress"
 expect 200 "$direct/health" "health check works on the direct port"
 expect 302 "$direct/" "direct port redirects browsers"
