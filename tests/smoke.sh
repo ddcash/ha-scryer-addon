@@ -50,14 +50,14 @@ EOF
 cat > "$work/ha.conf" <<EOF
 events {}
 http {
-  map \$http_upgrade \$connection { default upgrade; '' close; }
+  map \$http_upgrade \$conn_upgrade { default upgrade; '' close; }
   server {
     listen 80;
     location $entry/ {
       proxy_pass http://smoke-addon:8099/;
       proxy_http_version 1.1;
       proxy_set_header Upgrade \$http_upgrade;
-      proxy_set_header Connection \$connection;
+      proxy_set_header Connection \$conn_upgrade;
       proxy_set_header Host internal.invalid;
       proxy_set_header X-Forwarded-Host \$http_host;
       proxy_set_header X-Forwarded-For \$remote_addr;
